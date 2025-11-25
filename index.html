@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>東北雪之行 2025</title>
+    
+    <!-- PWA Manifest Simulation -->
+    <meta name="theme-color" content="#f5f5f4">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide-react@latest"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Zen+Maru+Gothic:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+            background-color: #f0f2f5;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Hide Scrollbar but keep functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        .card-shadow {
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+        const { 
+            MapPin, Calendar, Utensils, Train, Plane, BedDouble, 
+            Phone, Wallet, ShoppingBag, CloudSnow, Sun, Cloud, 
+            ChevronDown, ChevronUp, Info, Camera, Map, CheckCircle2,
+            AlertCircle, Snowflake
+        } = lucideReact;
+
+        // --- Data: Itinerary & Enrichment ---
+        const tripData = {
+            meta: {
+                title: "冬季漫步東北５日",
+                dates: "2025/12/06 - 12/10",
+                groupCode: "HNA05JX251206X",
+                guide: {
+                    name: "周薇 小姐",
+                    twPhone: "0905-377507",
+                    jpPhone: "080-4941-3523",
+                    lineId: "機場服務: 0933-729400"
+                }
+            },
+            flights: [
+                { dir: "去程", date: "12/06", code: "JX862", airline: "星宇航空", time: "11:50 TPE - 16:00 SDJ", note: "09:20 桃園一航廈6號團體櫃台集合" },
+                { dir: "回程", date: "12/10", code: "JX863", airline: "星宇航空", time: "17:15 SDJ - 20:35 TPE", note: "仙台空港" }
+            ],
+            hotels: [
+                { day: "Day 1", name: "天童黑田飯店", contact: "+81-23-654-1515" },
+                { day: "Day 2-3", name: "豬苗代 LISTEL", contact: "+81-24-266-2233" },
+                { day: "Day 4", name: "京阪仙台 Hotel", contact: "022-263-0321" }
+            ],
+            days: [
+                {
+                    day: 1,
+                    date: "12/06 (六)",
+                    location: "桃園 ➔ 仙台 ➔ 天童",
+                    weather: { temp: "2°C", cond: "Cloudy", icon: "Cloud" },
+                    highlights: [
+                        { type: "transport", title: "集合出發", time: "09:20", desc: "桃園機場第一航廈 6號櫃檯" },
+                        { type: "transport", title: "飛往東北", time: "11:50", desc: "搭乘星宇航空 JX862" },
+                        { type: "food", title: "晚餐：迎賓會席料理", desc: "飯店內享用日式精緻料理" },
+                        { type: "hotel", title: "入住：天童黑田飯店", desc: "好好休息準備明天的行程" }
+                    ]
+                },
+                {
+                    day: 2,
+                    date: "12/07 (日)",
+                    location: "銀山溫泉 ➔ 豬苗代",
+                    weather: { temp: "-3°C", cond: "Snow", icon: "Snowflake" },
+                    tips: "銀山溫泉人多且有管制，請務必跟緊導遊搭乘接駁車。",
+                    highlights: [
+                        { type: "sight", title: "銀山溫泉街", tags: ["必拍", "大正浪漫"], desc: "阿信拍攝地。必拍紅橋與能登屋。", guideNote: "建議穿著防滑鞋，雪地濕滑。必吃：入口處的咖哩麵包、豆腐。" },
+                        { type: "sight", title: "上杉神社", tags: ["開運"], desc: "祭祀軍神上杉謙信，祈求開運招福。" },
+                        { type: "sight", title: "豬苗代湖", tags: ["白鳥"], desc: "天鏡湖，冬季可見西伯利亞飛來的白天鵝。" },
+                        { type: "food", title: "午餐：山形牛鍋御膳", tags: ["必吃美食"], desc: "價值 ¥3500 的高級和牛料理。" },
+                        { type: "hotel", title: "入住：豬苗代 LISTEL", desc: "可以眺望磐梯山的溫泉度假村。" }
+                    ]
+                },
+                {
+                    day: 3,
+                    date: "12/08 (一)",
+                    location: "會津若松 ➔ 大內宿",
+                    weather: { temp: "-1°C", cond: "Snow", icon: "CloudSnow" },
+                    highlights: [
+                        { type: "sight", title: "雪中採草莓", tags: ["吃到飽"], desc: "30分鐘無限暢吃，日本草莓香氣濃郁。" },
+                        { type: "sight", title: "會津若松 鶴之城", tags: ["百大名城"], desc: "如同白鶴展翅的城堡，雪景絕美。" },
+                        { type: "sight", title: "大內宿 合掌村", tags: ["重要保存區"], desc: "日本三大茅草屋聚落之一。", guideNote: "必吃：三澤屋的大蔥蕎麥麵（用蔥當筷子吃）。必買：會津塗漆器、赤牛玩偶。" },
+                        { type: "food", title: "午餐：會津日式定食", desc: "體驗在地鄉土風味。" },
+                        { type: "hotel", title: "續住：豬苗代 LISTEL", desc: "享受飯店溫泉設施。" }
+                    ]
+                },
+                {
+                    day: 4,
+                    date: "12/09 (二)",
+                    location: "阿武隈洞 ➔ 仙台市區",
+                    weather: { temp: "4°C", cond: "Sun", icon: "Sun" },
+                    tips: "今晚住仙台市區，是補貨的最佳時機！",
+                    highlights: [
+                        { type: "sight", title: "阿武隈洞", tags: ["探險"], desc: "歷經8000萬年形成的巨大鐘乳石洞。" },
+                        { type: "sight", title: "仙台水族館", tags: ["療癒"], desc: "東北最大水族館，展示豐富海洋生物。" },
+                        { type: "shopping", title: "自由夜訪：仙台一番街", tags: ["自由活動", "購物攻略"], desc: "仙台最熱鬧的商店街。", guideNote: "購物推薦：松本清(藥妝)、Don Quijote(雜貨)。必吃：善治郎牛舌、毛豆泥麻糬(Zunda Saryo)。" },
+                        { type: "hotel", title: "入住：京阪仙台", desc: "位於市中心，交通與購物都超方便。" }
+                    ]
+                },
+                {
+                    day: 5,
+                    date: "12/10 (三)",
+                    location: "松島 ➔ 購物 ➔ 桃園",
+                    weather: { temp: "5°C", cond: "Cloud", icon: "Cloud" },
+                    highlights: [
+                        { type: "sight", title: "松島遊船", tags: ["日本三景"], desc: "搭船巡遊松島灣，欣賞島嶼奇景。" },
+                        { type: "sight", title: "五大堂", tags: ["整修中"], desc: "結緣橋。*註：目前整修中，改為遠眺欣賞。" },
+                        { type: "shopping", title: "AEON MALL", tags: ["最後補貨"], desc: "大型購物中心，超市、服飾應有盡有。" },
+                        { type: "transport", title: "前往機場", time: "15:00", desc: "前往仙台國際機場" },
+                        { type: "transport", title: "返台", time: "17:15", desc: "星宇航空 JX863，平安回家。" }
+                    ]
+                }
+            ]
+        };
+
+        // --- Components ---
+
+        const WeatherIcon = ({ condition, className }) => {
+            switch(condition) {
+                case 'Snow': return <Snowflake className={`text-cyan-300 ${className}`} />;
+                case 'CloudSnow': return <CloudSnow className={`text-cyan-400 ${className}`} />;
+                case 'Sun': return <Sun className={`text-orange-400 ${className}`} />;
+                case 'Cloud': return <Cloud className={`text-gray-400 ${className}`} />;
+                default: return <Sun className={`text-orange-400 ${className}`} />;
+            }
+        };
+
+        const Badge = ({ text, color }) => {
+            let bgClass = "bg-gray-100 text-gray-600";
+            if (color === "red") bgClass = "bg-red-50 text-red-700 border border-red-100";
+            if (color === "blue") bgClass = "bg-blue-50 text-blue-700 border border-blue-100";
+            if (color === "green") bgClass = "bg-emerald-50 text-emerald-700 border border-emerald-100";
+            
+            return (
+                <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold tracking-wide ${bgClass} mr-1.5 align-middle`}>
+                    {text}
+                </span>
+            );
+        };
+
+        const EventCard = ({ event }) => {
+            const getIcon = () => {
+                switch(event.type) {
+                    case 'transport': return <Plane size={18} />;
+                    case 'food': return <Utensils size={18} />;
+                    case 'hotel': return <BedDouble size={18} />;
+                    case 'shopping': return <ShoppingBag size={18} />;
+                    default: return <Camera size={18} />;
+                }
+            };
+
+            const getColor = () => {
+                switch(event.type) {
+                    case 'transport': return "text-sky-600 bg-sky-50";
+                    case 'food': return "text-orange-600 bg-orange-50";
+                    case 'hotel': return "text-indigo-600 bg-indigo-50";
+                    case 'shopping': return "text-pink-600 bg-pink-50";
+                    default: return "text-emerald-600 bg-emerald-50";
+                }
+            };
+
+            return (
+                <div className="flex gap-4 mb-6 relative pl-2">
+                    {/* Timeline Line */}
+                    <div className="absolute left-[19px] top-8 bottom-[-24px] w-[2px] bg-gray-100 last:hidden"></div>
+                    
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 z-10 shadow-sm ${getColor()}`}>
+                        {getIcon()}
+                    </div>
+                    
+                    <div className="flex-1 bg-white rounded-xl p-4 card-shadow border border-gray-50">
+                        <div className="flex justify-between items-start mb-1">
+                            <h3 className="font-bold text-gray-800 text-base">{event.title}</h3>
+                            {event.time && <span className="text-xs font-mono text-gray-400 bg-gray-50 px-1.5 py-0.5 rounded">{event.time}</span>}
+                        </div>
+                        
+                        <div className="flex flex-wrap gap-1 mb-2">
+                            {event.tags && event.tags.map((tag, i) => (
+                                <Badge key={i} text={tag} color={tag.includes("必") || tag.includes("攻略") ? "red" : "blue"} />
+                            ))}
+                        </div>
+
+                        <p className="text-sm text-gray-600 leading-relaxed mb-1">{event.desc}</p>
+                        
+                        {event.guideNote && (
+                            <div className="mt-3 p-3 bg-yellow-50 rounded-lg border border-yellow-100 flex gap-2">
+                                <Info size={16} className="text-yellow-600 shrink-0 mt-0.5" />
+                                <div className="text-xs text-yellow-800">
+                                    <span className="font-bold block mb-0.5">導遊小筆記：</span>
+                                    {event.guideNote}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const DayView = ({ dayData, isOpen, toggle }) => {
+            return (
+                <div className="mb-4">
+                    <div 
+                        onClick={toggle}
+                        className={`relative overflow-hidden rounded-2xl transition-all duration-300 ${isOpen ? 'bg-cyan-900 text-white shadow-lg' : 'bg-white text-gray-800 card-shadow'}`}
+                    >
+                        {/* Weather Background for Closed State */}
+                        {!isOpen && (
+                            <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-gray-50 to-transparent opacity-50"></div>
+                        )}
+
+                        <div className="p-5 flex items-center justify-between cursor-pointer relative z-10">
+                            <div className="flex items-center gap-4">
+                                <div className={`flex flex-col items-center justify-center w-12 h-12 rounded-xl ${isOpen ? 'bg-white/20 backdrop-blur-sm' : 'bg-gray-100'}`}>
+                                    <span className="text-xs font-bold opacity-80">DEC</span>
+                                    <span className="text-xl font-bold leading-none">{dayData.date.split('/')[1].split(' ')[0]}</span>
+                                </div>
+                                <div>
+                                    <h2 className="font-bold text-lg">{dayData.location}</h2>
+                                    <div className="flex items-center gap-2 text-sm opacity-80">
+                                        <WeatherIcon condition={dayData.weather.cond} className="w-4 h-4" />
+                                        <span>{dayData.weather.temp}</span>
+                                        <span className="mx-1">•</span>
+                                        <span>Day {dayData.day}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {isOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} className="text-gray-400" />}
+                        </div>
+                    </div>
+
+                    {isOpen && (
+                        <div className="mt-4 px-1 animate-in fade-in slide-in-from-top-4 duration-300">
+                            {dayData.tips && (
+                                <div className="mb-6 mx-2 p-3 bg-indigo-50 text-indigo-800 text-sm rounded-lg flex items-start gap-2 border border-indigo-100">
+                                    <AlertCircle size={16} className="mt-0.5 shrink-0" />
+                                    {dayData.tips}
+                                </div>
+                            )}
+                            {dayData.highlights.map((event, idx) => (
+                                <EventCard key={idx} event={event} />
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const InfoTab = () => (
+            <div className="px-4 pb-24 pt-4 space-y-6">
+                
+                {/* Emergency Contact */}
+                <section className="bg-red-50 rounded-2xl p-5 border border-red-100">
+                    <h3 className="text-red-800 font-bold flex items-center gap-2 mb-4">
+                        <Phone size={18} /> 緊急聯絡
+                    </h3>
+                    <div className="space-y-3">
+                        <div className="bg-white p-3 rounded-xl shadow-sm flex justify-between items-center">
+                            <div>
+                                <p className="text-xs text-gray-500">導遊</p>
+                                <p className="font-bold text-gray-800 text-lg">{tripData.meta.guide.name}</p>
+                            </div>
+                            <a href={`tel:${tripData.meta.guide.jpPhone}`} className="bg-red-500 text-white p-2 rounded-full">
+                                <Phone size={20} />
+                            </a>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="bg-white p-3 rounded-xl shadow-sm">
+                                <p className="text-xs text-gray-500">日本手機</p>
+                                <p className="font-medium">{tripData.meta.guide.jpPhone}</p>
+                            </div>
+                            <div className="bg-white p-3 rounded-xl shadow-sm">
+                                <p className="text-xs text-gray-500">台灣手機</p>
+                                <p className="font-medium">{tripData.meta.guide.twPhone}</p>
+                            </div>
+                        </div>
+                         <div className="text-xs text-gray-500 mt-2 text-center">
+                            機場服務專線: {tripData.meta.guide.lineId.split(':')[1]}
+                        </div>
+                    </div>
+                </section>
+
+                {/* Flights */}
+                <section>
+                    <h3 className="text-gray-800 font-bold flex items-center gap-2 mb-3 px-1">
+                        <Plane size={18} className="text-sky-600" /> 航班資訊
+                    </h3>
+                    <div className="space-y-3">
+                        {tripData.flights.map((f, i) => (
+                            <div key={i} className="bg-white rounded-2xl p-4 card-shadow border border-gray-50">
+                                <div className="flex justify-between mb-2">
+                                    <Badge text={f.dir} color="blue" />
+                                    <span className="font-mono text-gray-400 text-sm">{f.date}</span>
+                                </div>
+                                <div className="flex justify-between items-end">
+                                    <div>
+                                        <p className="text-2xl font-bold text-gray-800">{f.code}</p>
+                                        <p className="text-sm text-gray-500">{f.airline}</p>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="text-sm font-medium text-gray-800">{f.time}</p>
+                                    </div>
+                                </div>
+                                {f.note && (
+                                    <div className="mt-3 pt-3 border-t border-dashed border-gray-100 text-xs text-orange-600 font-medium">
+                                        <Info size={12} className="inline mr-1" />
+                                        {f.note}
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                {/* Hotels */}
+                <section>
+                    <h3 className="text-gray-800 font-bold flex items-center gap-2 mb-3 px-1">
+                        <BedDouble size={18} className="text-indigo-600" /> 住宿資訊
+                    </h3>
+                    <div className="space-y-3">
+                        {tripData.hotels.map((h, i) => (
+                            <div key={i} className="bg-white rounded-2xl p-4 card-shadow border border-gray-50 flex justify-between items-center">
+                                <div>
+                                    <span className="text-xs font-bold text-indigo-500 bg-indigo-50 px-2 py-0.5 rounded mb-1 inline-block">{h.day}</span>
+                                    <p className="font-bold text-gray-800">{h.name}</p>
+                                    <p className="text-xs text-gray-400 mt-1">Tel: {h.contact}</p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            </div>
+        );
+
+        const BudgetTab = () => {
+            const [items, setItems] = useState(() => {
+                const saved = localStorage.getItem('budgetItems');
+                return saved ? JSON.parse(saved) : [];
+            });
+            const [desc, setDesc] = useState('');
+            const [amt, setAmt] = useState('');
+
+            useEffect(() => {
+                localStorage.setItem('budgetItems', JSON.stringify(items));
+            }, [items]);
+
+            const add = () => {
+                if (!desc || !amt) return;
+                setItems([...items, { id: Date.now(), desc, amt: parseInt(amt) }]);
+                setDesc('');
+                setAmt('');
+            };
+
+            const remove = (id) => {
+                setItems(items.filter(i => i.id !== id));
+            };
+
+            const total = items.reduce((sum, i) => sum + i.amt, 0);
+
+            return (
+                <div className="px-4 pb-24 pt-4 h-full flex flex-col">
+                    <div className="bg-emerald-600 text-white rounded-2xl p-6 shadow-lg mb-6">
+                        <p className="text-emerald-100 text-sm mb-1">總支出 (JPY)</p>
+                        <p className="text-4xl font-bold font-mono">¥{total.toLocaleString()}</p>
+                    </div>
+
+                    <div className="flex gap-2 mb-6">
+                        <input 
+                            value={desc} 
+                            onChange={e => setDesc(e.target.value)}
+                            placeholder="項目 (例: 萩之月)" 
+                            className="flex-1 p-3 rounded-xl border-none shadow-sm focus:ring-2 focus:ring-emerald-500 outline-none"
+                        />
+                        <input 
+                            value={amt} 
+                            onChange={e => setAmt(e.target.value)}
+                            type="number" 
+                            placeholder="¥" 
+                            className="w-24 p-3 rounded-xl border-none shadow-sm focus:ring-2 focus:ring-emerald-500 outline-none"
+                        />
+                        <button onClick={add} className="bg-emerald-600 text-white p-3 rounded-xl shadow-sm active:scale-95 transition-transform">
+                            <CheckCircle2 size={24} />
+                        </button>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto space-y-3">
+                        {items.length === 0 && (
+                            <div className="text-center text-gray-400 mt-10">
+                                <Wallet size={48} className="mx-auto mb-2 opacity-20" />
+                                <p>尚未有支出紀錄</p>
+                            </div>
+                        )}
+                        {items.map(item => (
+                            <div key={item.id} className="bg-white p-4 rounded-xl shadow-sm flex justify-between items-center animate-in fade-in slide-in-from-bottom-2">
+                                <span className="font-medium text-gray-700">{item.desc}</span>
+                                <div className="flex items-center gap-3">
+                                    <span className="font-mono text-gray-900">¥{item.amt.toLocaleString()}</span>
+                                    <button onClick={() => remove(item.id)} className="text-gray-300 hover:text-red-500">x</button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('trip');
+            const [openDay, setOpenDay] = useState(0); // Open Day 1 by default
+
+            // Auto-scroll to top when tab changes
+            useEffect(() => {
+                window.scrollTo(0, 0);
+            }, [activeTab]);
+
+            return (
+                <div className="min-h-screen bg-[#f0f2f5] max-w-md mx-auto relative shadow-2xl min-h-[100dvh]">
+                    
+                    {/* Header */}
+                    <div className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100 px-5 py-4 flex justify-between items-center">
+                        <div>
+                            <h1 className="text-xl font-bold text-gray-800 tracking-tight">東北雪之行</h1>
+                            <p className="text-xs text-gray-500">{tripData.meta.dates} • 5 Days</p>
+                        </div>
+                        <div className="w-8 h-8 bg-cyan-100 rounded-full flex items-center justify-center text-cyan-700 font-bold text-xs">
+                            JP
+                        </div>
+                    </div>
+
+                    {/* Content Area */}
+                    <main className="min-h-screen">
+                        {activeTab === 'trip' && (
+                            <div className="px-4 pt-4 pb-24">
+                                {tripData.days.map((day, idx) => (
+                                    <DayView 
+                                        key={idx} 
+                                        dayData={day} 
+                                        isOpen={openDay === idx} 
+                                        toggle={() => setOpenDay(openDay === idx ? null : idx)} 
+                                    />
+                                ))}
+                                
+                                {/* Shopping Guide Section for last few days */}
+                                <div className="mt-8 mb-4">
+                                    <div className="flex items-center gap-2 mb-4 px-2">
+                                        <ShoppingBag className="text-pink-500" size={20} />
+                                        <h2 className="font-bold text-gray-700">必買清單與伴手禮</h2>
+                                    </div>
+                                    <div className="bg-white p-4 rounded-2xl card-shadow border border-pink-50">
+                                        <h4 className="font-bold text-sm mb-2 text-pink-700">仙台名產</h4>
+                                        <ul className="text-sm text-gray-600 space-y-1 mb-4 list-disc list-inside">
+                                            <li><span className="font-bold text-gray-800">萩之月 (萩の月)</span>: 濃郁卡士達蛋糕。</li>
+                                            <li><span className="font-bold text-gray-800">喜久福</span>: 毛豆生奶油大福 (咒術迴戰推薦)。</li>
+                                            <li><span className="font-bold text-gray-800">牛舌辣油</span>: 配飯神物。</li>
+                                        </ul>
+                                        <h4 className="font-bold text-sm mb-2 text-pink-700">藥妝/購物點</h4>
+                                        <ul className="text-sm text-gray-600 space-y-1 list-disc list-inside">
+                                            <li><span className="font-bold">松本清/大國藥妝</span>: 仙台 Clis Road 商店街。</li>
+                                            <li><span className="font-bold">Don Quijote 仙台駅前店</span>: 24小時營業，補貨最方便。</li>
+                                            <li><span className="font-bold">S-PAL 仙台</span>: 車站共構百貨，買伴手禮最齊全。</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'info' && <InfoTab />}
+                        {activeTab === 'budget' && <BudgetTab />}
+                    </main>
+
+                    {/* Bottom Navigation */}
+                    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 pb-safe pt-2 px-6 flex justify-between items-center z-50 max-w-md mx-auto h-[80px]">
+                        <button 
+                            onClick={() => setActiveTab('trip')}
+                            className={`flex flex-col items-center gap-1 w-16 transition-colors ${activeTab === 'trip' ? 'text-cyan-700' : 'text-gray-400'}`}
+                        >
+                            <Calendar size={24} strokeWidth={activeTab === 'trip' ? 2.5 : 2} />
+                            <span className="text-[10px] font-medium">行程</span>
+                        </button>
+                        
+                        <button 
+                            onClick={() => setActiveTab('budget')}
+                            className={`flex flex-col items-center gap-1 w-16 transition-colors ${activeTab === 'budget' ? 'text-emerald-600' : 'text-gray-400'}`}
+                        >
+                            <Wallet size={24} strokeWidth={activeTab === 'budget' ? 2.5 : 2} />
+                            <span className="text-[10px] font-medium">記帳</span>
+                        </button>
+
+                        <button 
+                            onClick={() => setActiveTab('info')}
+                            className={`flex flex-col items-center gap-1 w-16 transition-colors ${activeTab === 'info' ? 'text-indigo-600' : 'text-gray-400'}`}
+                        >
+                            <Info size={24} strokeWidth={activeTab === 'info' ? 2.5 : 2} />
+                            <span className="text-[10px] font-medium">資訊</span>
+                        </button>
+                    </nav>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+
